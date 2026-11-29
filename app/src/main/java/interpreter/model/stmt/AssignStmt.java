@@ -9,9 +9,11 @@ import interpreter.model.exp.IExp;
 import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record AssignStmt(String id, IExp exp) implements IStmt{
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         IHeap heap = state.getHeap();
         if (!symTable.isDefined(id)){
@@ -27,7 +29,7 @@ public record AssignStmt(String id, IExp exp) implements IStmt{
         }
 
         symTable.update(id, val);
-        return state;
+        return Optional.empty();
     }
 
     @Override

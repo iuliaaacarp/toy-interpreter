@@ -10,9 +10,11 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record WhileStmt(IExp cond, IStmt body) implements IStmt { // S13
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         IHeap heap = state.getHeap();
         IValue evaluatedCond = cond.eval(symTable, heap);
@@ -26,7 +28,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt { // S13
             stack.push(this);
             stack.push(body);
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override public String toString() {

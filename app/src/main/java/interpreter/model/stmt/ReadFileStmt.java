@@ -12,10 +12,11 @@ import interpreter.model.value.StringValue;
 import interpreter.model.value.IValue;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Optional;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         IHeap heap = state.getHeap();
         IDictionary<StringValue, BufferedReader> fileTable = state.getFileTable();
@@ -53,7 +54,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
             throw new StatementException("The value read from file is not an integer.");
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

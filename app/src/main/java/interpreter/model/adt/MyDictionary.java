@@ -47,6 +47,13 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
+    public IDictionary<K, V> copy() {
+        IDictionary<K, V> newDict = new MyDictionary<>();
+        dictionary.forEach(newDict::put);
+        return newDict;
+    }
+
+    @Override
     public String toString() {
         return dictionary.toString();
     }

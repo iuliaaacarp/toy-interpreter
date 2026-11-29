@@ -11,10 +11,11 @@ import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Optional;
 
 public record CloseRFileStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         IHeap heap = state.getHeap();
         IDictionary<StringValue, BufferedReader> fileTable = state.getFileTable();
@@ -34,7 +35,7 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
         } catch (IOException e) {
             throw new StatementException("Cannot close file " + fileName.val() + ": " + e.getMessage());
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override
