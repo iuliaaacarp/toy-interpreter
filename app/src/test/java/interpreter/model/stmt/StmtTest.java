@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.ValueExp;
+import interpreter.model.exp.VarExp;
 import interpreter.model.type.BoolType;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
@@ -13,6 +14,11 @@ import interpreter.model.value.RefValue;
 import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class StmtTest {
@@ -93,8 +99,7 @@ class StmtTest {
 
     @Test
     void nopStmtDoesNothingToState() throws Exception {
-        PrgState returnedState = new NopStmt().execute(state);
-        assertEquals(state, returnedState, "NopStmt should return the exact same state");
+        assertTrue(new NopStmt().execute(state).isEmpty(), "NopStmt should not create a new thread");
         assertTrue(state.getExeStack().isEmpty(), "ExeStack should remain empty");
     }
 
@@ -120,5 +125,28 @@ class StmtTest {
         new VarDeclStmt("r", new RefType(new IntType())).execute(state);
         assertTrue(state.getSymTable().isDefined("r"));
         assertEquals(new RefValue(0, new IntType()), state.getSymTable().lookup("r"));
+    }
+
+    @Test
+    void statementsOfA2ToA4ReturnEmptyOptional(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("test.in");
+        Files.writeString(file, "10\n");
+
+        assertTrue(new NopStmt().execute(state).isEmpty());
+        assertTrue(new VarDeclStmt("v", new IntType()).execute(state).isEmpty());
+        assertTrue(new AssignStmt("v", new ValueExp(new IntValue(5))).execute(state).isEmpty());
+        assertTrue(new PrintStmt(new VarExp("v")).execute(state).isEmpty());
+        assertTrue(new CompStmt(new NopStmt(), new NopStmt()).execute(state).isEmpty());
+        assertTrue(new IfStmt(new ValueExp(new BoolValue(true)), new NopStmt(), new NopStmt()).execute(state).isEmpty());
+        assertTrue(new WhileStmt(new ValueExp(new BoolValue(false)), new NopStmt()).execute(state).isEmpty());
+
+        assertTrue(new VarDeclStmt("r", new RefType(new IntType())).execute(state).isEmpty());
+        assertTrue(new NewStmt("r", new ValueExp(new IntValue(20))).execute(state).isEmpty());
+        assertTrue(new WriteHeapStmt("r", new ValueExp(new IntValue(30))).execute(state).isEmpty());
+
+        var fileExp = new ValueExp(new StringValue(file.toString()));
+        assertTrue(new OpenRFileStmt(fileExp).execute(state).isEmpty());
+        assertTrue(new ReadFileStmt(fileExp, "v").execute(state).isEmpty());
+        assertTrue(new CloseRFileStmt(fileExp).execute(state).isEmpty());
     }
 }

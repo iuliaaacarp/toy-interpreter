@@ -106,4 +106,16 @@ public class Examples {
                     new CompStmt(new NewStmt("a", new ValueExp(new IntValue(2))),
                             new PrintStmt(new VarExp("a"))));
 
+    public static final IStmt EX11 =
+            new CompStmt(new VarDeclStmt("v", new IntType()),
+                    new CompStmt(new VarDeclStmt("a", new RefType(new IntType())),
+                            new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(10))),
+                                    new CompStmt(new NewStmt("a", new ValueExp(new IntValue(22))),
+                                            new CompStmt(new ForkStmt(
+                                                    new CompStmt(new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                                                            new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(32))),
+                                                                    new CompStmt(new PrintStmt(new VarExp("v")),
+                                                                            new PrintStmt(new ReadHeapExp(new VarExp("a"))))))),
+                                                    new CompStmt(new PrintStmt(new VarExp("v")),
+                                                            new PrintStmt(new ReadHeapExp(new VarExp("a")))))))));
 }

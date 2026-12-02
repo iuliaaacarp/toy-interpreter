@@ -1,11 +1,8 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.adt.IHeap;
-import interpreter.model.adt.IStack;
-import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
 
 import java.util.ArrayList;
@@ -48,7 +45,10 @@ public class Controller {
             }
         }
         prgList.addAll(newPrgList); // the new threads
-        for (PrgState prg : prgList) repo.logPrgStateExec(prg); // after the step
+        for (PrgState prg : prgList) {
+            repo.logPrgStateExec(prg);
+            display(prg);
+        }
         repo.setPrgList(prgList);
     }
 

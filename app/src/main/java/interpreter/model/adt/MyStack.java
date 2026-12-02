@@ -10,12 +10,12 @@ public class MyStack<T> implements IStack<T> {
     private final Deque<T> stack = new ArrayDeque<>();
 
     @Override
-    public void push(T item) {
+    public synchronized void push(T item) {
         stack.push(item);
     }
 
     @Override
-    public T pop() throws ADTException {
+    public synchronized T pop() throws ADTException {
         if (stack.isEmpty()) {
             throw new ADTException("Stack is empty");
         }
@@ -23,19 +23,19 @@ public class MyStack<T> implements IStack<T> {
     }
 
     @Override
-    public List<T> toList() {
+    public synchronized List<T> toList() {
         List<T> list = new java.util.ArrayList<>(stack);
         java.util.Collections.reverse(list);
         return list;
     }
 
     @Override
-    public boolean isEmpty() {
+    public synchronized boolean isEmpty() {
         return stack.isEmpty();
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
         return stack.toString();
     }
 }
