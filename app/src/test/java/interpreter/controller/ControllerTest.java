@@ -196,4 +196,33 @@ class ControllerTest {
         PrgState main = run(program);
         assertEquals(List.of(new IntValue(20)), main.getOut().toList());
     }
+
+    @Test
+    void multipleAndNestedForksExecuteAllThreads() throws Exception {
+        // fork(print(2); fork(print(3))); fork(print(4)); print(1)
+        IStmt program = new CompStmt(
+                new ForkStmt(new CompStmt(
+                        new PrintStmt(new ValueExp(new IntValue(2))),
+                        new ForkStmt(new PrintStmt(new ValueExp(new IntValue(3)))))),
+                new CompStmt(
+                        new ForkStmt(new PrintStmt(new ValueExp(new IntValue(4)))),
+                        new PrintStmt(new ValueExp(new IntValue(1)))));
+
+        PrgState main = run(program);
+        List<IValue> out = main.getOut().toList();
+        assertEquals(4, out.size());
+        assertTrue(out.containsAll(List.of(
+                new IntValue(1), new IntValue(2), new IntValue(3), new IntValue(4))));
+    }
+
+    @Test
+    void errorInChildThreadPropagatesAsMyException() {
+        IStmt program = new ForkStmt(new AssignStmt("undeclared", new ValueExp(new IntValue(1))));
+        PrgState state = PrgState.of(program);
+        IRepository repo = new Repository(state, dir.resolve("child_err.txt").toString());
+        Controller controller = new Controller(repo, false);
+
+        var ex = assertThrows(StatementException.class, controller::allStep);
+        assertTrue(ex.getMessage().contains("not declared"));
+    }
 }

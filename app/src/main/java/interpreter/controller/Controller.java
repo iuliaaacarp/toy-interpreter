@@ -22,7 +22,7 @@ public class Controller {
     List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
         return inPrgList.stream()
                 .filter(PrgState::isNotCompleted)
-                .collect(Collectors.toList()); // a mutable list
+                .collect(Collectors.toList());
     }
 
     public Controller(IRepository repo, boolean displayFlag) {
@@ -31,20 +31,20 @@ public class Controller {
     }
 
     void oneStepForAllPrg(List<PrgState> prgList) throws MyException, InterruptedException {
-        for (PrgState prg : prgList) repo.logPrgStateExec(prg); // before the step
+        for (PrgState prg : prgList) repo.logPrgStateExec(prg);
         List<Callable<Optional<PrgState>>> callList = prgList.stream()
                 .map(p -> (Callable<Optional<PrgState>>) p::oneStep)
                 .toList();
         List<PrgState> newPrgList = new ArrayList<>();
         for (Future<Optional<PrgState>> future : executor.invokeAll(callList)) {
             try {
-                future.get().ifPresent(newPrgList::add); // a new thread?
-            } catch (ExecutionException e) { // a statement failed
+                future.get().ifPresent(newPrgList::add);
+            } catch (ExecutionException e) {
                 if (e.getCause() instanceof MyException me) throw me;
                 throw new MyException("unexpected error: " + e.getCause());
             }
         }
-        prgList.addAll(newPrgList); // the new threads
+        prgList.addAll(newPrgList);
         for (PrgState prg : prgList) {
             repo.logPrgStateExec(prg);
             display(prg);
@@ -57,20 +57,20 @@ public class Controller {
         try {
             List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
             while (!prgList.isEmpty()) {
-                collectGarbage(prgList); // section 2.7
+                collectGarbage(prgList);
                 oneStepForAllPrg(prgList);
                 prgList = removeCompletedPrg(repo.getPrgList());
             }
         } finally {
-            executor.shutdownNow(); // also after an error
+            executor.shutdownNow();
         }
     }
 
     private void collectGarbage(List<PrgState> prgList) {
         Set<Integer> roots = getAddrFromSymTable(prgList.stream()
                 .flatMap(p -> p.getSymTable().toMap().values().stream())
-                .toList()); // the values of ALL SymTables
-        IHeap heap = prgList.getFirst().getHeap(); // shared by all threads
+                .toList());
+        IHeap heap = prgList.getFirst().getHeap();
         heap.setContent(safeGarbageCollector(roots, heap.getContent()));
     }
 
