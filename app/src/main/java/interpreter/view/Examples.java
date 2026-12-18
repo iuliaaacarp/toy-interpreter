@@ -128,4 +128,14 @@ public class Examples {
                                                     new CompStmt(new AssignStmt("b", new ValueExp(new IntValue(2))),
                                                             new PrintStmt(new VarExp("b")))),
                                                     new PrintStmt(new VarExp("a")))))));
+
+    public static final IStmt EX12 =
+            new CompStmt(new VarDeclStmt("v", new IntType()),
+                    new AssignStmt("v", new ValueExp(new BoolValue(true))));
+
+    public static final IStmt EX13 =
+            new CompStmt(new VarDeclStmt("a", new RefType(new IntType())),
+                    new NewStmt("a", new ValueExp(new BoolValue(true))));
+
+
 }
