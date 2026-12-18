@@ -137,5 +137,39 @@ public class Examples {
             new CompStmt(new VarDeclStmt("a", new RefType(new IntType())),
                     new NewStmt("a", new ValueExp(new BoolValue(true))));
 
+    public static final IStmt EX14 =
+            new CompStmt(new VarDeclStmt("v", new IntType()),
+                    new WhileStmt(new VarExp("v"), new PrintStmt(new VarExp("v"))));
 
+    public static final IStmt EX15 =
+            new CompStmt(new VarDeclStmt("v", new IntType()),
+                    new PrintStmt(new ReadHeapExp(new VarExp("v"))));
+
+    public static final IStmt EX16 =
+            new CompStmt(new VarDeclStmt("c", new BoolType()),
+                    new CompStmt(new AssignStmt("c", new ValueExp(new BoolValue(true))),
+                            new CompStmt(new IfStmt(new VarExp("c"),
+                                    new VarDeclStmt("x", new IntType()),
+                                    new VarDeclStmt("x", new IntType())),
+                                    new PrintStmt(new VarExp("x")))));
+
+    public static final IStmt EX17 =
+            new CompStmt(new VarDeclStmt("v", new IntType()),
+                    new CompStmt(new ForkStmt(new VarDeclStmt("w", new IntType())),
+                            new PrintStmt(new VarExp("w"))));
+
+    public static final IStmt EX18 =
+            new CompStmt(new VarDeclStmt("v", new IntType()),
+                    new IfStmt(new RelationalExp(RelOp.LT, new VarExp("v"), new ValueExp(new IntValue(1))),
+                            new PrintStmt(new VarExp("v")),
+                            new PrintStmt(new ArithExp(ArithOp.ADD,
+                                    new ValueExp(new BoolValue(true)), new ValueExp(new IntValue(1))))));
+
+    public static final IStmt EX19 =
+            new CompStmt(new VarDeclStmt("a", new IntType()),
+                    new CompStmt(new VarDeclStmt("f", new StringType()),
+                            new CompStmt(new AssignStmt("f", new ValueExp(new StringValue("test.in"))),
+                                    new CompStmt(new OpenRFileStmt(new VarExp("f")),
+                                            new CompStmt(new ReadFileStmt(new VarExp("a"), "f"),
+                                                    new PrintStmt(new VarExp("a")))))));
 }

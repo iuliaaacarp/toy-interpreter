@@ -19,7 +19,7 @@ public class Main {
                 Examples.EX4, Examples.EX5,
                 Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9, Examples.EX10,
                 Examples.EX11,
-                Examples.EX12, Examples.EX13);
+                Examples.EX12, Examples.EX13, Examples.EX14, Examples.EX15, Examples.EX16, Examples.EX17, Examples.EX18, Examples.EX19);
         TextMenu menu = new TextMenu();
         menu.addCommand(new ExitCommand("0", "exit"));
         for (int i = 0; i < programs.size(); i++) {
